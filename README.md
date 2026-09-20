@@ -257,18 +257,6 @@ On every push to `main`, the CI pipeline:
 | **Testing**          | `pytest` + `pytest-cov`                                    |
 | **CI/CD**            | GitHub Actions                                             |
 | **Data Logging**     | `csv` (standard library)                                   |
-
----
-
-## Deploying / Sharing (for Resume)
-
-The demo mode makes this project **zero-setup shareable**:
-
-- **Recruiter demo:** `python main.py --demo` - they see it working immediately
-- **GitHub:** Push everything; CI badge shows green on your repo page
-- **Screencast:** Run `python main.py --demo` and record terminal with OBS
-- **Live use:** Run `python main.py` while coding - produces a real `activity_log.csv`
-
 ---
 
 _Developed by Manish Kumar Mahato - 
