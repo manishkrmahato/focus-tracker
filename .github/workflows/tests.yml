@@ -25,9 +25,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install scikit-learn pandas numpy psutil plyer pytest pytest-cov
 
-      - name: Train ML model (needed by ai_model.py)
-        run: python ai_model.py
-
       - name: Run all tests with coverage
         run: |
           pytest tests/ -v --tb=short --cov=. --cov-report=term-missing
+
+      - name: Run synthetic demo
+        run: python main.py --demo --fast

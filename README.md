@@ -3,7 +3,6 @@
 ![Tests](https://github.com/manishkrmahato/focus-tracker/actions/workflows/tests.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
-![License](https://img.shields.io/badge/license-MIT-green)
 
 > A real-time desktop productivity tool for students that monitors computer activity, classifies it as **Study** or **Distraction** using a hybrid AI engine (Rule-based + TF-IDF + Logistic Regression), and fires instant alerts when focus is lost.
 
@@ -11,7 +10,6 @@
 
 ---
 
-![Demo](demo.gif)
 
 ---
 
@@ -22,20 +20,12 @@ The system fires **two types of alerts** depending on the distraction:
 - **Immediate alert** - triggered the moment you open WhatsApp, Instagram, or any social media
 - **Threshold alert** - triggered after 15 seconds of continuous distraction on YouTube or Netflix
 
-| Dashboard             | WhatsApp Alert             |
-| --------------------- | -------------------------- |
-| ![Dashboard](fg1.png) | ![WhatsApp Alert](fg2.png) |
-
-| YouTube Alert             | Session Summary             |
-| ------------------------- | --------------------------- |
-| ![YouTube Alert](fg4.png) | ![Session Summary](fg1.png) |
-
 ## What's New (v3.0)
 
 | Feature        | Before                 | Now                                                             |
 | -------------- | ---------------------- | --------------------------------------------------------------- |
 | **OS Support** | Windows only (pywin32) | Windows + macOS + Linux (psutil + ctypes/AppleScript/xdotool)   |
-| **Demo Mode**  | None                   | `python main.py --demo` replays 20 pre-recorded windows         |
+| **Demo Mode**  | None                   | `python main.py --demo` replays synthetic examples         |
 | **Tests**      | None                   | 27 pytest tests (domains, social media, study apps, edge cases) |
 | **CI/CD**      | None                   | GitHub Actions - runs tests on every push                       |
 
@@ -50,10 +40,8 @@ FOCUS_TRACKER/
 ├── classifier.py        <- Rule-based + ML hybrid classification engine
 ├── ai_model.py          <- TF-IDF + Logistic Regression model (train & predict)
 ├── notifier.py          <- Cross-platform desktop popup + sound alert system
-├── demo_replay.py       <- Pre-recorded activity CSV replay engine (--demo)
+├── demo_replay.py       <- Synthetic activity replay (--demo)
 ├── utils.py             <- CSV logging, session analytics, focus score
-├── dataset.csv          <- Labeled training data (STUDY / DISTRACTION / NEUTRAL)
-├── model.pkl            <- Pre-trained ML model (auto-loaded at runtime)
 ├── activity_log.csv     <- Auto-generated session log with timestamps
 ├── requirements.txt     <- Python dependencies
 ├── tests/
@@ -93,24 +81,23 @@ sudo apt install pulseaudio-utils # sound alerts (optional)
 
 ---
 
-## Step 2 - Train the AI Model
+## Step 2 - Optional local model generation
 
-> `model.pkl` is already included. Skip this unless you modify `dataset.csv`.
+The tracker can use classification rules without a model. The original dataset
+has no verified redistribution permission. Supply an approved CSV with
+`text` and `label` columns and enough examples of each class for a stratified split.
 
-```bash
-python ai_model.py
+For reproducible training inputs, use Python 3.13 and these verified package versions:
+
+```powershell
+python -m pip install scikit-learn==1.7.2 pandas==2.3.2 numpy==2.2.6 scipy==1.16.2 joblib==1.5.2 threadpoolctl==3.6.0
+python ai_model.py --dataset "E:/private/approved-training.csv" --output "E:/private/model.pkl"
+$env:FOCUS_TRACKER_MODEL = "E:/private/model.pkl"
 ```
 
-Expected output:
-
-```
-[AI Model] Training on dataset.csv ...
-[AI Model] 107 samples | classes: ['DISTRACTION', 'NEUTRAL', 'STUDY']
-[AI Model] Accuracy: 86.4%
-[AI Model] Saved -> model.pkl
-```
-
----
+The training split uses seed 42. Keep the dataset and model outside the checkout.
+Load only a trusted model you generated locally, since pickle loads executable objects.
+The synthetic demo always uses rules and does not write an activity log.
 
 ## Step 3 - Run the Tracker
 
@@ -120,7 +107,7 @@ Expected output:
 python main.py
 ```
 
-### Demo Mode (pre-recorded replay - works on any OS, no display needed)
+### Demo Mode (synthetic replay - works on any OS, no display needed)
 
 ```bash
 python main.py --demo          # real-time pacing
@@ -217,7 +204,7 @@ Rule 6: ML Model (TF-IDF + LR)   -> STUDY / DISTRACTION / NEUTRAL (fallback)
 ═══════════════════════════════════════════════════
 ```
 
-All activity is also saved to `activity_log.csv`:
+Live activity is also saved to `activity_log.csv`:
 `timestamp, app, title, category, duration_sec`
 
 ---
@@ -227,9 +214,8 @@ All activity is also saved to `activity_log.csv`:
 On every push to `main`, the CI pipeline:
 
 1. Installs all dependencies on Ubuntu
-2. Trains the ML model
-3. Runs all 27 pytest tests
-4. Runs `python main.py --demo --fast` as an end-to-end smoke test
+2. Runs all 27 pytest tests
+3. Runs `python main.py --demo --fast` as an end-to-end smoke test
 
 ## To enable: push to GitHub -> Actions tab -> see the badge turn green.
 
@@ -259,4 +245,4 @@ On every push to `main`, the CI pipeline:
 | **Data Logging**     | `csv` (standard library)                                   |
 ---
 
-_Developed by Manish Kumar Mahato - 
+_Developed by Manish Mahato._

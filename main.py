@@ -137,7 +137,7 @@ def main():
     parser.add_argument(
         "--demo",
         action="store_true",
-        help="Replay a pre-recorded activity CSV instead of reading live windows. "
+        help="Replay synthetic activity instead of reading live windows. "
              "Great for CI, presentations, and machines without display access.",
     )
     parser.add_argument(
@@ -148,10 +148,9 @@ def main():
     args = parser.parse_args()
 
     print_header(demo=args.demo)
-    init_log()
-
-    print("[Main] Loading ML model ...")
-    ml_pipeline = load_model()
+    if not args.demo:
+        init_log()
+    ml_pipeline = None if args.demo else load_model()
 
     classifier = ContextClassifier(ml_pipeline=ml_pipeline)
     notifier   = SmartNotifier(
@@ -163,7 +162,7 @@ def main():
 
     if args.demo:
         from demo_replay import run_demo
-        print(f"\n{Y}[Demo] Running pre-recorded session replay ...{R}")
+        print(f"\n{Y}[Demo] Running synthetic session replay ...{R}")
         print(f"{GR}       Pass --fast to skip delays (used in CI){R}\n")
         print(f"{'─'*70}")
         print(f"  {'IDX':^6} {'TIME':<10} {'APP':<16} {'CAT':<14} {'CONFIDENCE':<18} TITLE")
@@ -173,7 +172,7 @@ def main():
             classifier  = classifier,
             notifier    = notifier,
             analytics   = analytics,
-            log_fn      = log_activity,
+            log_fn      = lambda *_: None,
             print_row_fn= print_row,
             fast        = args.fast,
         )
@@ -186,7 +185,8 @@ def main():
         print(f"\n  {Y}{sug}{R}")
 
     analytics.print_summary()
-    print(f"{C}[Main] Log -> activity_log.csv | Goodbye!{R}\n")
+    if not args.demo:
+        print(f"{C}[Main] Log -> activity_log.csv | Goodbye!{R}\n")
 
 
 if __name__ == "__main__":

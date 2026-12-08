@@ -2,64 +2,24 @@
 # and alert pipeline. Used by: python main.py --demo
 # Can also be imported by test_alerts.py and pytest tests.
 
-import csv
 import time
-from pathlib import Path
 from typing import Iterator
 
-BASE_DIR       = Path(__file__).parent
-DEMO_CSV_PATH  = BASE_DIR / "demo_session.csv"
-
-# Pre-recorded demo session
-# Format: app, title, url, wait_sec
-# This is embedded so the demo works even without a separate file.
-
+# Invented scenarios for testing. No recorded user activity.
 DEMO_ROWS = [
-    # app,             title,                                        url,                   wait_sec
-    ("code",           "main.py - focus_tracker - VS Code",          "",                    2),
-    ("chrome",         "Stack Overflow - Python dict comprehension",  "stackoverflow.com",   3),
-    ("chrome",         "GeeksForGeeks - Binary Search Explained",    "geeksforgeeks.org",   3),
-    ("chrome",         "LeetCode - Two Sum",                         "leetcode.com",        3),
-    ("chrome",         "YouTube - Funny Cat Compilation",            "youtube.com",         2),
-    ("chrome",         "YouTube - Meme Compilation 2024",            "youtube.com",         2),
-    ("chrome",         "YouTube - Python Tutorial for Beginners",    "youtube.com",         3),
-    ("chrome",         "Netflix - Watch TV Shows Online",            "netflix.com",         2),
-    ("chrome",         "Instagram • Photos and Videos",              "instagram.com",       2),
-    ("whatsapp",       "WhatsApp",                                   "",                    2),
-    ("code",           "classifier.py - focus_tracker - VS Code",    "",                    3),
-    ("chrome",         "Coursera - Machine Learning Specialization", "coursera.org",        3),
-    ("chrome",         "Reddit - r/ProgrammerHumor",                 "reddit.com",          2),
-    ("chrome",         "Spotify - Top Hits Playlist",                "spotify.com",         2),
-    ("chrome",         "GitHub - focus_tracker/main.py",             "github.com",          3),
-    ("chrome",         "Amazon.in - Buy Headphones",                 "amazon.in",           2),
-    ("code",           "utils.py - focus_tracker - VS Code",         "",                    3),
-    ("chrome",         "Claude - Google Chrome",                     "claude.ai",           3),
-    ("chrome",         "YouTube - OS Scheduling Algorithms Lecture", "youtube.com",         3),
-    ("chrome",         "Zomato - Order Food Online",                 "zomato.com",          2),
+    ("code", "Synthetic example: edit lesson.py", "", 2),
+    ("chrome", "Synthetic Python tutorial for beginners - YouTube", "youtube.com", 3),
+    ("chrome", "Synthetic funny cat compilation - YouTube", "youtube.com", 2),
+    ("chrome", "Synthetic documentation - Python tutorial", "docs.python.org", 3),
+    ("whatsapp", "Synthetic chat window", "", 2),
+    ("notepad", "Synthetic session notes", "", 2),
 ]
 
 
 def load_demo_rows() -> list[dict]:
-    """
-    Returns the demo activity rows as a list of dicts.
-    Loads from demo_session.csv if it exists, otherwise uses the built-in list.
-    """
-    if DEMO_CSV_PATH.exists():
-        rows = []
-        with open(DEMO_CSV_PATH, newline="", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                rows.append({
-                    "app"     : row["app"],
-                    "title"   : row["title"],
-                    "url"     : row.get("url", ""),
-                    "wait_sec": float(row.get("wait_sec", 2)),
-                })
-        return rows
-
     return [
-        {"app": r[0], "title": r[1], "url": r[2], "wait_sec": r[3]}
-        for r in DEMO_ROWS
+        {"app": app, "title": title, "url": url, "wait_sec": wait}
+        for app, title, url, wait in DEMO_ROWS
     ]
 
 
@@ -97,7 +57,7 @@ def run_demo(
     rows = load_demo_rows()
     total = len(rows)
 
-    print(f"\n[Demo] Replaying {total} pre-recorded activity records ...")
+    print(f"\n[Demo] Replaying {total} synthetic activity records ...")
     if fast:
         print("[Demo] Fast mode - no delays\n")
     else:
